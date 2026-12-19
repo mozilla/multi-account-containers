@@ -89,8 +89,14 @@ const backgroundLogic = {
       const tab = currentTab[0];
 
       let url = tab.url;
-      if (this.NEW_TAB_PAGES.has(url) || !this.isPermissibleURL(url)) {
+      if (this.NEW_TAB_PAGES.has(url)) {
+        // Extensions can't open new tab pages, but an empty tab is the same.
         url = undefined;
+      } else if (!this.isPermissibleURL(url)) {
+        // Extensions can't open privileged pages such as about:addons either.
+        // Keep the tab instead of replacing it with an empty one, which is
+        // also what happens when reopening it from the popup.
+        return;
       }
 
       browser.tabs.create({
