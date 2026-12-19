@@ -41,4 +41,39 @@ describe("Reopen Shortcuts Feature", function () {
       this.webExt.background.browser.tabs.remove.should.not.have.been.called;
     });
   });
+
+  describe("when the current tab is a privileged page", function () {
+    beforeEach(async function () {
+      this.webExt.destroy();
+      this.webExt = await initializeWithTab({
+        cookieStoreId: "firefox-default",
+        url: "about:addons"
+      });
+      await this.webExt.background.browser.commands.onCommand.addListener.firstCall.args[0]("reopen_in_container_0");
+    });
+
+    it("should keep the tab instead of replacing it with an empty one", function () {
+      this.webExt.background.browser.tabs.create.should.not.have.been.called;
+      this.webExt.background.browser.tabs.remove.should.not.have.been.called;
+    });
+  });
+
+  describe("when the current tab is a new tab page", function () {
+    beforeEach(async function () {
+      this.webExt.destroy();
+      this.webExt = await initializeWithTab({
+        cookieStoreId: "firefox-default",
+        url: "about:newtab"
+      });
+      await this.webExt.background.browser.commands.onCommand.addListener.firstCall.args[0]("reopen_in_container_0");
+    });
+
+    it("should open an empty tab in the container and close the original tab", function () {
+      this.webExt.background.browser.tabs.create.should.have.been.calledWithMatch({
+        url: undefined,
+        cookieStoreId: "firefox-container-1"
+      });
+      this.webExt.background.browser.tabs.remove.should.have.been.called;
+    });
+  });
 });
