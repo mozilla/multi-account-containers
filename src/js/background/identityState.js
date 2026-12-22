@@ -190,6 +190,11 @@ window.identityState = {
 
   init() {
     this.storageArea.loadKeyboardShortcuts();
+    // Shortcuts without a saved assignment follow the container order, so
+    // reload them when containers are added or removed.
+    const reloadKeyboardShortcuts = () => this.storageArea.loadKeyboardShortcuts();
+    browser.contextualIdentities.onCreated.addListener(reloadKeyboardShortcuts);
+    browser.contextualIdentities.onRemoved.addListener(reloadKeyboardShortcuts);
   }
 };
 
