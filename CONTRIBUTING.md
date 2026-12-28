@@ -4,7 +4,7 @@
 
 * Firefox 91.1.0+
 * Git 2.13+
-* Node 7+
+* The current Node.js LTS release (the version used by CI)
 
 ## Getting Started
 
